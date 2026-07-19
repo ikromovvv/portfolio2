@@ -6,10 +6,15 @@ import { ProjectsProvider } from "@/lib/projects-context"
 import { SkillsProvider } from "@/lib/skills-context"
 import { AdminApp } from "@/components/admin/admin-app"
 import { Analytics } from "@vercel/analytics/react"
+import { trackVisit } from "@/lib/analytics"
 import App from './App.tsx'
 import './index.css'
 
 const isAdmin = window.location.pathname.startsWith("/admin")
+
+if (!isAdmin) {
+  trackVisit()
+}
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
