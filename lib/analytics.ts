@@ -16,10 +16,15 @@ export function trackVisit() {
     const params = new URLSearchParams(window.location.search)
     const source = params.get("ref") === "telegram" ? "telegram" : "direct"
 
-    void supabase.from("site_visits").insert({
-      source,
-      path: window.location.pathname,
-    })
+    // supabase-js query builders are lazy "thenables" — the request is only
+    // sent once you call `.then()`/await it. `void insert(...)` alone never
+    // fires the HTTP call, so we explicitly chain `.then()` here.
+    supabase
+      .from("site_visits")
+      .insert({ source, path: window.location.pathname })
+      .then(({ error }) => {
+        if (error) console.warn("trackVisit insert failed", error)
+      })
   } catch (err) {
     console.warn("trackVisit failed", err)
   }
