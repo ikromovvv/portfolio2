@@ -8,78 +8,34 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Collapse, Modal, Image } from "antd";
 import img from "./img.png";
 import { useGSAP } from "@gsap/react";
+import { ProjectItem, useLanguage } from "@/lib/i18n";
+import { useProjectsData } from "@/lib/projects-context";
+import { toProjectItem } from "@/lib/projects-repo";
 
 gsap.registerPlugin(ScrollTrigger);
 
-interface Project {
-    title: string;
-    description: string;
-    image: string[];
-    tags: string[];
-    github: string;
-    demo: string;
-}
-
-const featuredProjects: Project[] = [
-    {
-        title: "Gennis — Education-Center SaaS",
-        description:
-            "A multi-tenant platform that automates ~70% of an education center's work: student registration, grouping, online payments, teacher & staff management, salary handling and more. Used in production by dozens of centers.",
-        image: [
-            "https://www.ulug.me/static/media/gennis1.1c18c285403853eed27e.png",
-            "https://www.ulug.me/static/media/gennis1.1c18c285403853eed27e.png",
-            "https://www.ulug.me/static/media/gennis3.0ff9851c69a551451a59.png",
-        ],
-        tags: ["React", "Redux", "Framer Motion", "Sass"],
-        github: "https://github.com/ikromovvv",
-        demo: "https://gennis.uz/",
-    },
-    {
-        title: "Gennis Classroom",
-        description:
-            "Online learning platform offering interactive lessons and exercises across subjects (English, etc.). Built to support remote learners with structured courses, practice activities, and a rich content editor powered by Lexical.",
-        image: [
-            "https://www.ulug.me/static/media/classroom1.ad59dbb645e45672c85f.png",
-            "https://www.ulug.me/static/media/classroom2.91543edbc3775f6f485e.png",
-            "https://www.ulug.me/static/media/classroom3.e62633ce5b01adc26b29.png",
-        ],
-        tags: ["React", "Redux", "GSAP", "LEXICAL", "Sass"],
-        github: "https://github.com/ikromovvv",
-        demo: "https://classroom.gennis.uz/login",
-    },
-    {
-        title: "Turon Platform",
-        description:
-            "An internal admin / student system for Turon School automating 60–70% of operations: registration, online payments, role-based access and other custom flows. Built with a feature-sliced architecture.",
-        image: [`${img.src}`],
-        tags: ["React", "Redux", "FSD", "GSAP", "Sass"],
-        github: "https://github.com/ikromovvv",
-        demo: "https://tisedu.uz/",
-    },
-    {
-        title: "NTT — Private Education Portal",
-        description:
-            "A platform for university applicants in Uzbekistan that lets them browse private institutions and apply directly. Ships with both Student and Admin platforms sharing a typed UI library.",
-        image: ["https://www.ulug.me/static/media/ntt.07ec8407f3995035768a.png"],
-        tags: ["React", "Redux", "FSD", "Sass"],
-        github: "https://github.com/ikromovvv",
-        demo: "https://xususiytalim.uz/",
-    },
-];
+const emptyProject: ProjectItem = {
+    demo: "",
+    description: "",
+    github: "",
+    image: [],
+    tags: [],
+    title: "",
+};
 
 export function Projects() {
+    const { t, lang } = useLanguage();
+    const { rows, loading, error } = useProjectsData();
     const containerRef = useRef<HTMLDivElement>(null);
     const titleRef = useRef<HTMLDivElement | null>(null);
     const subTitleRef = useRef<HTMLParagraphElement | null>(null);
     const [showModal, setShowModal] = useState(false);
-    const [item, setItem] = useState<Project>({
-        demo: "",
-        description: "",
-        github: "",
-        image: [],
-        tags: [],
-        title: "",
-    });
+    const [item, setItem] = useState<ProjectItem>(emptyProject);
+
+    // Turon Platform has no remote screenshots — fall back to the bundled local asset.
+    const projects = rows
+        .map((row) => toProjectItem(row, lang))
+        .map((p) => (p.image.length === 0 ? { ...p, image: [img] } : p));
 
     useGSAP(
         () => {
@@ -115,16 +71,16 @@ export function Projects() {
                 onEnter: (batch) => {
                     gsap.from(batch, {
                         autoAlpha: 0,
-                        y: 60,
-                        duration: 0.8,
+                        y: 40,
+                        duration: 0.6,
                         ease: "power3.out",
-                        stagger: 0.12,
+                        stagger: 0.1,
                         clearProps: "transform,opacity,visibility",
                     });
                 },
             });
         },
-        { scope: containerRef }
+        { scope: containerRef, dependencies: [t, projects.length] }
     );
 
     return (
@@ -139,22 +95,29 @@ export function Projects() {
                         <div ref={titleRef} className="flex items-center gap-4">
                             <h2 className="flex items-center gap-3 text-2xl sm:text-3xl md:text-4xl font-bold text-foreground whitespace-nowrap">
                                 <span className="text-primary font-mono text-base sm:text-lg md:text-xl">
-                                    04.
+                                    {t.projects.number}
                                 </span>
-                                Some Things I&apos;ve Built
+                                {t.projects.heading}
                             </h2>
-                            <span className="h-px flex-1 bg-border/60" />
+                            <span className="h-px flex-1 bg-border" />
                         </div>
                         <p
                             ref={subTitleRef}
                             className="mt-4 text-base sm:text-lg text-muted-foreground"
                         >
-                            A selection of projects I&apos;ve shipped recently
+                            {t.projects.subtitle}
                         </p>
                     </div>
 
+                    {loading && (
+                        <p className="font-mono text-sm text-muted-foreground">{t.loader.status}…</p>
+                    )}
+                    {error && !loading && (
+                        <p className="font-mono text-sm text-destructive">{error}</p>
+                    )}
+
                     <div className="space-y-24 sm:space-y-32">
-                        {featuredProjects.map((project, index) => {
+                        {projects.map((project, index) => {
                             const isReversed = index % 2 === 1;
                             return (
                                 <article
@@ -172,15 +135,14 @@ export function Projects() {
                                             href={project.demo}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="relative block group rounded-md overflow-hidden border border-border/60"
+                                            className="relative block group rounded-md overflow-hidden border border-border"
                                         >
-                                            <div className="absolute inset-0 z-10 bg-primary/30 mix-blend-multiply transition-opacity duration-300 group-hover:opacity-0" />
                                             {project.image[0] ? (
                                                 // eslint-disable-next-line @next/next/no-img-element
                                                 <img
                                                     src={project.image[0]}
                                                     alt={project.title}
-                                                    className="w-full h-full object-cover aspect-[16/10] transition-transform duration-500 group-hover:scale-[1.03]"
+                                                    className="w-full h-full object-cover aspect-[16/10] transition-transform duration-500 group-hover:scale-[1.02]"
                                                 />
                                             ) : (
                                                 <div className="aspect-[16/10] flex items-center justify-center bg-muted">
@@ -198,7 +160,7 @@ export function Projects() {
                                         }`}
                                     >
                                         <p className="font-mono text-xs sm:text-sm text-primary tracking-widest">
-                                            Featured Project
+                                            {t.projects.featuredLabel}
                                         </p>
                                         <h3 className="mt-2 text-xl sm:text-2xl md:text-[28px] font-bold text-foreground">
                                             <a
@@ -212,7 +174,7 @@ export function Projects() {
                                         </h3>
 
                                         <div
-                                            className={`mt-5 p-5 sm:p-6 rounded-md bg-card/85 backdrop-blur-sm border border-border/60 shadow-[0_10px_30px_-15px_rgba(0,0,0,0.45)] ${
+                                            className={`mt-5 p-5 sm:p-6 rounded-md bg-card border border-border ${
                                                 isReversed ? "" : "md:-ml-16"
                                             }`}
                                         >
@@ -243,7 +205,7 @@ export function Projects() {
                                                     setShowModal(true);
                                                     setItem(project);
                                                 }}
-                                                aria-label="More details"
+                                                aria-label={t.projects.detailsAria}
                                                 className="hover:text-primary transition-colors"
                                             >
                                                 <Folder className="h-5 w-5" />
@@ -252,7 +214,7 @@ export function Projects() {
                                                 href={project.github}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                aria-label="GitHub"
+                                                aria-label={t.projects.githubAria}
                                                 className="hover:text-primary transition-colors"
                                             >
                                                 <Github className="h-5 w-5" />
@@ -261,7 +223,7 @@ export function Projects() {
                                                 href={project.demo}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                aria-label="Live"
+                                                aria-label={t.projects.liveAria}
                                                 className="hover:text-primary transition-colors"
                                             >
                                                 <ExternalLink className="h-5 w-5" />
@@ -277,7 +239,7 @@ export function Projects() {
 
             <Modal
                 title={item.title}
-                closable={{ "aria-label": "Custom Close Button" }}
+                closable={{ "aria-label": "Close" }}
                 open={showModal}
                 onOk={() => setShowModal(false)}
                 onCancel={() => setShowModal(false)}
@@ -290,12 +252,12 @@ export function Projects() {
                         items={[
                             {
                                 key: "1",
-                                label: "Frameworks & Languages",
+                                label: t.projects.modalTagsHeading,
                                 children: (
                                     <div className="flex flex-wrap gap-2">
-                                        {item.tags.map((t) => (
-                                            <Badge key={t} variant="default">
-                                                <span className="text-[14px] cursor-pointer">{t}</span>
+                                        {item.tags.map((tag) => (
+                                            <Badge key={tag} variant="default">
+                                                <span className="text-[14px] cursor-pointer">{tag}</span>
                                             </Badge>
                                         ))}
                                     </div>

@@ -1,0 +1,29 @@
+import React, { Suspense } from 'react'
+import ReactDOM from 'react-dom/client'
+import { ThemeProvider } from "@/components/theme-provider"
+import { LanguageProvider } from "@/lib/i18n"
+import { ProjectsProvider } from "@/lib/projects-context"
+import { SkillsProvider } from "@/lib/skills-context"
+import { AdminApp } from "@/components/admin/admin-app"
+import { Analytics } from "@vercel/analytics/react"
+import App from './App.tsx'
+import './index.css'
+
+const isAdmin = window.location.pathname.startsWith("/admin")
+
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <Suspense fallback={null}>
+      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
+        <LanguageProvider>
+          <ProjectsProvider>
+            <SkillsProvider>
+              {isAdmin ? <AdminApp /> : <App />}
+            </SkillsProvider>
+          </ProjectsProvider>
+        </LanguageProvider>
+      </ThemeProvider>
+    </Suspense>
+    <Analytics />
+  </React.StrictMode>,
+)

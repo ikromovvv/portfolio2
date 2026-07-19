@@ -1,4 +1,4 @@
-"use client"
+import React, {useState} from "react";
 import {Hero} from "@/components/hero"
 import {About} from "@/components/about"
 import {Experience} from "@/components/experience"
@@ -7,34 +7,30 @@ import {Projects} from "@/components/projects"
 import {Contact} from "@/components/contact"
 import {Navigation} from "@/components/navigation"
 import {Footer} from "@/components/footer"
-import {SideRails} from "@/components/side-rails"
-import {ScrollProgress} from "@/components/scroll-progress"
 
-import React, {useState} from "react";
 import {Loader} from "@/components/ui/loader";
+import {CursorGlow} from "@/components/cursor-glow";
 import {ConfigProvider} from "antd";
+import {useProjectsData} from "@/lib/projects-context";
+import {useSkillsData} from "@/lib/skills-context";
 
-
-export default function Home() {
-
+export default function App() {
     const [loading, setLoading] = useState(true);
+    const {loading: projectsLoading} = useProjectsData();
+    const {loading: skillsLoading} = useSkillsData();
 
     return (
         <ConfigProvider
             theme={{
-                token: {colorPrimary: "#262F69"},
+                token: {colorPrimary: "#3f5b6b"},
                 components: {
                     Button: {
                         borderRadius: 8,
-                        // primaryShadow: "0px 1px 2px 0px rgba(16, 24, 40, 0.05)",
-                        // primaryShadow: "0px -2px 0px 0px rgba(10, 13, 18, 0.05)",
                         primaryShadow: "0px 0px 0px 1px rgba(10, 13, 18, 0.18) inset",
                         controlHeight: 36,
-                        colorPrimary: "black",
-
+                        colorPrimary: "#3f5b6b",
                     },
                     Input: {
-                        // primaryShadow: "0px 0px 0px 1px rgba(10, 13, 18, 0.18) inset",
                         boxShadow: "0px 0px 0px 1px rgba(10, 13, 18, 0.18)",
                         controlHeight: 44,
                     },
@@ -43,9 +39,10 @@ export default function Home() {
         >
             <div>
                 {loading ? (
-                    <Loader duration={5} onComplete={() => setLoading(false)}/>
+                    <Loader isReady={!projectsLoading && !skillsLoading} onComplete={() => setLoading(false)}/>
                 ) : (
                     <div className="min-h-screen flex flex-col">
+                        <CursorGlow/>
                         <Navigation/>
                         <main className="flex-1">
                             <Hero/>
@@ -58,8 +55,6 @@ export default function Home() {
                         <Footer/>
                     </div>
                 )}
-
-
             </div>
         </ConfigProvider>
     )

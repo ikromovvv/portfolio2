@@ -3,19 +3,22 @@ import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Menu, X } from "lucide-react"
 import { ThemeToggle } from "@/components/theme-toggle"
-
-const NAV_ITEMS: { id: string; label: string }[] = [
-    { id: "about", label: "About" },
-    { id: "experience", label: "Experience" },
-    { id: "skills", label: "Skills" },
-    { id: "projects", label: "Work" },
-    { id: "contact", label: "Contact" },
-]
+import { LanguageSwitcher } from "@/components/language-switcher"
+import { useLanguage } from "@/lib/i18n"
 
 export function Navigation() {
+    const { t } = useLanguage()
     const [activeSection, setActiveSection] = useState("home")
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
     const [scrolled, setScrolled] = useState(false)
+
+    const NAV_ITEMS = [
+        { id: "about", label: t.nav.about },
+        { id: "experience", label: t.nav.experience },
+        { id: "skills", label: t.nav.skills },
+        { id: "projects", label: t.nav.projects },
+        { id: "contact", label: t.nav.contact },
+    ]
 
     useEffect(() => {
         const handleScroll = () => {
@@ -37,7 +40,8 @@ export function Navigation() {
         window.addEventListener("scroll", handleScroll, { passive: true })
         handleScroll()
         return () => window.removeEventListener("scroll", handleScroll)
-    }, [])
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [t])
 
     const scrollToSection = (sectionId: string) => {
         const element = document.getElementById(sectionId)
@@ -49,10 +53,10 @@ export function Navigation() {
 
     return (
         <nav
-            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+            className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${
                 scrolled
-                    ? "bg-background/85 backdrop-blur-md border-b border-border/60 shadow-[0_2px_12px_-6px_rgba(0,0,0,0.18)]"
-                    : "bg-background/40 backdrop-blur-sm border-b border-transparent"
+                    ? "bg-background/90 backdrop-blur-md border-b border-border"
+                    : "bg-background/60 backdrop-blur-sm border-b border-transparent"
             }`}
         >
             <div className="container mx-auto px-4 sm:px-6 py-4">
@@ -60,9 +64,9 @@ export function Navigation() {
                     <button
                         onClick={() => scrollToSection("home")}
                         className="group flex items-center gap-2 font-bold text-foreground hover:text-primary transition-colors"
-                        aria-label="Home"
+                        aria-label={t.nav.home}
                     >
-                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border/70 font-mono text-sm group-hover:border-primary/60 group-hover:text-primary transition-colors">
+                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border font-mono text-sm group-hover:border-primary/60 group-hover:text-primary transition-colors">
                             S
                         </span>
                     </button>
@@ -78,7 +82,7 @@ export function Navigation() {
                                         : "text-foreground/80 hover:text-primary"
                                 }`}
                             >
-                                <span className="font-mono text-xs text-primary/80">
+                                <span className="font-mono text-xs text-primary/70">
                                     0{idx + 1}.
                                 </span>
                                 <span className="font-medium">{item.label}</span>
@@ -88,23 +92,25 @@ export function Navigation() {
                             href="https://github.com/ikromovvv"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="ml-2 inline-flex items-center justify-center rounded-md border border-primary/60 px-3 py-1.5 text-sm font-mono text-primary hover:bg-primary/10 transition-colors"
+                            className="ml-2 inline-flex items-center justify-center rounded-md border border-primary/50 px-3 py-1.5 text-sm font-mono text-primary hover:bg-primary/10 transition-colors"
                         >
-                            Resume
+                            {t.nav.resume}
                         </a>
-                        <div className="ml-2">
+                        <div className="ml-1 flex items-center gap-1">
+                            <LanguageSwitcher />
                             <ThemeToggle />
                         </div>
                     </div>
 
-                    <div className="md:hidden flex items-center gap-2">
+                    <div className="md:hidden flex items-center gap-1">
+                        <LanguageSwitcher />
                         <ThemeToggle />
                         <Button
                             variant="ghost"
                             size="icon"
                             className="h-9 w-9"
                             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                            aria-label="Toggle menu"
+                            aria-label={t.nav.menuToggle}
                         >
                             {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
                         </Button>
@@ -112,7 +118,7 @@ export function Navigation() {
                 </div>
 
                 {mobileMenuOpen && (
-                    <div className="md:hidden mt-4 pb-4 space-y-1 border-t border-border/40 pt-3">
+                    <div className="md:hidden mt-4 pb-4 space-y-1 border-t border-border pt-3">
                         {NAV_ITEMS.map((item, idx) => (
                             <button
                                 key={item.id}
@@ -123,7 +129,7 @@ export function Navigation() {
                                         : "text-foreground/80 hover:bg-accent/50"
                                 }`}
                             >
-                                <span className="font-mono text-xs text-primary/80">
+                                <span className="font-mono text-xs text-primary/70">
                                     0{idx + 1}.
                                 </span>
                                 <span className="font-medium">{item.label}</span>
@@ -133,9 +139,9 @@ export function Navigation() {
                             href="https://github.com/ikromovvv"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="block mt-2 text-center rounded-md border border-primary/60 px-3 py-2 text-sm font-mono text-primary hover:bg-primary/10 transition-colors"
+                            className="block mt-2 text-center rounded-md border border-primary/50 px-3 py-2 text-sm font-mono text-primary hover:bg-primary/10 transition-colors"
                         >
-                            Resume
+                            {t.nav.resume}
                         </a>
                     </div>
                 )}

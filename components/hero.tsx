@@ -6,6 +6,7 @@ import {useRef} from "react";
 import gsap from "gsap";
 import {useGSAP} from "@gsap/react";
 import ScrollTrigger from "gsap/ScrollTrigger";
+import {interpolate, useLanguage} from "@/lib/i18n";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -27,6 +28,7 @@ function TelegramIcon({className}: { className?: string }) {
 }
 
 export function Hero() {
+    const {t} = useLanguage();
     const titleRef = useRef<HTMLHeadingElement | null>(null);
     const container = useRef<HTMLDivElement | null>(null);
     const descRef = useRef<HTMLParagraphElement | null>(null);
@@ -58,7 +60,7 @@ export function Hero() {
             tl.from(descRef.current, {y: 18, opacity: 0}, 0.25);
             tl.from(ctaRowRef.current, {y: 14, opacity: 0}, 0.32);
         },
-        {scope: container}
+        {scope: container, dependencies: [t]}
     );
 
     return (
@@ -68,11 +70,8 @@ export function Hero() {
             className="relative flex items-center justify-center px-4 sm:px-6 pt-24 pb-12 min-h-[100svh] overflow-hidden"
         >
             <div ref={bgRef} aria-hidden className="pointer-events-none absolute inset-0">
-                <div className="absolute inset-0 bg-grid-subtle opacity-30"/>
-                <div className="absolute -top-24 -left-24 h-80 w-80 rounded-full bg-primary/25 blur-3xl animate-blob"/>
-                <div className="absolute top-8 -right-24 h-72 w-72 rounded-full bg-blue-500/20 blur-3xl animate-blob [animation-delay:-2.5s]"/>
-                <div className="absolute bottom-[-120px] left-1/3 h-96 w-96 rounded-full bg-purple-500/15 blur-3xl animate-blob [animation-delay:-5s]"/>
-                <div className="absolute inset-0 bg-gradient-to-b from-background/10 via-background/30 to-background"/>
+                <div className="absolute inset-0 bg-grid-subtle opacity-40"/>
+                <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/40 to-background"/>
             </div>
 
             <div className="container mx-auto max-w-4xl">
@@ -83,45 +82,44 @@ export function Hero() {
                             className="inline-flex items-center gap-2 text-primary text-sm sm:text-base font-mono"
                         >
                             <span className="h-2 w-2 rounded-full bg-primary/80 animate-floaty"/>
-                            Hi, my name is
+                            {t.hero.greeting}
                         </p>
                         <h1
                             ref={titleRef}
                             className="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tight text-foreground"
                         >
-                            Sardor Ikromov.
+                            {t.hero.name}
                         </h1>
                         <h2
                             ref={smallDesc}
                             className="text-2xl sm:text-3xl md:text-5xl font-bold text-muted-foreground/80 leading-tight"
                         >
-                            I build things for the web.
+                            {t.hero.tagline}
                         </h2>
                     </div>
                     <p
                         ref={descRef}
                         className="text-base sm:text-lg text-muted-foreground max-w-2xl leading-relaxed"
                     >
-                        I&apos;m a Frontend Developer with{" "}
-                        <span className="text-foreground">3+ years</span> of experience
-                        building high-performance, scalable, and responsive web applications.
-                        Currently, I&apos;m focused on building accessible, human-centered
-                        products at{" "}
-                        <a
-                            href="https://gennis.uz/"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-primary hover:underline underline-offset-4"
-                        >
-                            Gennis
-                        </a>.
+                        {interpolate(t.hero.description, {
+                            company: (
+                                <a
+                                    href="https://gennis.uz/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-primary hover:underline underline-offset-4"
+                                >
+                                    {t.hero.company}
+                                </a>
+                            ),
+                        })}
                     </p>
                     <div
                         ref={ctaRowRef}
                         className="flex flex-col sm:flex-row items-start sm:items-center gap-4 pt-6"
                     >
                         <a href="#projects" className="btn-senior">
-                            Check out my work!
+                            {t.hero.cta}
                         </a>
                         <div className="flex items-center gap-3 lg:hidden">
                             <Button

@@ -1,6 +1,7 @@
 "use client";
 
 import { Github, Mail, Instagram } from "lucide-react";
+import { useLanguage } from "@/lib/i18n";
 
 function TelegramIcon({ className }: { className?: string }) {
     return (
@@ -27,8 +28,10 @@ const socials = [
 ];
 
 export function Footer() {
+    const { t } = useLanguage();
+
     return (
-        <footer className="border-t border-border/50 px-4 sm:px-6 py-10">
+        <footer className="border-t border-border px-4 sm:px-6 py-10">
             <div className="container mx-auto max-w-4xl">
                 <div className="flex md:hidden justify-center gap-5 mb-6">
                     {socials.map(({ href, icon: Icon, label }) => (
@@ -52,12 +55,10 @@ export function Footer() {
                         rel="noopener noreferrer"
                         className="hover:text-primary transition-colors"
                     >
-                        Designed &amp; Built by Sardor Ikromov
+                        {t.footer.credit}
                     </a>
-                    <p className="opacity-70">
-                        Built with Next.js, TypeScript, Tailwind CSS &amp; GSAP
-                    </p>
-                    <p className="opacity-50 mt-1">© {new Date().getFullYear()} — All rights reserved.</p>
+                    <p className="opacity-70">{t.footer.stack}</p>
+                    <p className="opacity-50 mt-1">© {new Date().getFullYear()} — {t.footer.rights}</p>
                 </div>
             </div>
         </footer>

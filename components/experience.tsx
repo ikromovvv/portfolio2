@@ -1,71 +1,24 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useLanguage } from "@/lib/i18n";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-interface Job {
-    company: string;
-    url?: string;
-    position: string;
-    period: string;
-    points: string[];
-}
-
-const jobs: Job[] = [
-    {
-        company: "Gennis",
-        url: "https://gennis.uz/",
-        position: "Frontend Developer",
-        period: "Jan 2024 — Present",
-        points: [
-            "Built and maintain a multi-tenant education-management SaaS used by dozens of learning centers across Uzbekistan, automating ~70% of administrative work.",
-            "Architected the student-facing classroom platform with React, Redux Toolkit and GSAP, delivering interactive lesson flows with smooth, performant animations.",
-            "Drove the migration of the codebase to a Feature-Sliced Design (FSD) architecture, reducing duplicated logic and onboarding time for new contributors.",
-            "Collaborated daily with backend engineers, designers and QA to ship features end-to-end on a weekly release cadence.",
-        ],
-    },
-    {
-        company: "Turon School",
-        url: "https://tisedu.uz/",
-        position: "Frontend Developer",
-        period: "May 2023 — Dec 2023",
-        points: [
-            "Developed Turon Platform — an internal admin / student system that automated 60–70% of school operations including registration and online payments.",
-            "Implemented the design system and reusable component library on top of React + Sass, keeping pages visually consistent and easy to extend.",
-            "Optimized initial load and route-level code splitting, dropping time-to-interactive on key pages by ~40%.",
-        ],
-    },
-    {
-        company: "NTT",
-        url: "https://xususiytalim.uz/",
-        position: "Frontend Developer (Contract)",
-        period: "Aug 2022 — Apr 2023",
-        points: [
-            "Delivered both the applicant and admin platforms for NTT (Nodavlat ta'lim tashkilotlari) — a portal university applicants use to discover and apply to private institutions.",
-            "Owned the complete frontend stack: routing, state management, forms, validation and integration with REST APIs.",
-            "Translated Figma designs into pixel-precise responsive UIs across desktop and mobile.",
-        ],
-    },
-    {
-        company: "Freelance",
-        position: "Frontend Developer",
-        period: "2021 — 2022",
-        points: [
-            "Built marketing sites and small dashboards for local businesses using HTML, CSS, JavaScript and React.",
-            "Acted as the sole developer on most projects — gathering requirements, prototyping, building and deploying to Netlify / Vercel.",
-        ],
-    },
-];
-
 export function Experience() {
+    const { t } = useLanguage();
+    const jobs = t.jobs;
     const sectionRef = useRef<HTMLElement | null>(null);
     const headerRef = useRef<HTMLDivElement | null>(null);
     const panelRef = useRef<HTMLDivElement | null>(null);
     const [active, setActive] = useState(0);
+
+    useEffect(() => {
+        if (active >= jobs.length) setActive(0);
+    }, [jobs, active]);
 
     useGSAP(
         () => {
@@ -82,7 +35,7 @@ export function Experience() {
                 clearProps: "transform,opacity",
             });
         },
-        { scope: sectionRef }
+        { scope: sectionRef, dependencies: [t] }
     );
 
     useGSAP(
@@ -94,7 +47,7 @@ export function Experience() {
                 { opacity: 1, x: 0, duration: 0.45, ease: "power2.out" }
             );
         },
-        { dependencies: [active] }
+        { dependencies: [active, t] }
     );
 
     const job = jobs[active];
@@ -108,17 +61,17 @@ export function Experience() {
             <div className="container mx-auto max-w-3xl">
                 <div ref={headerRef} className="flex items-center gap-4 mb-12">
                     <h2 className="flex items-center gap-3 text-2xl sm:text-3xl md:text-4xl font-bold text-foreground whitespace-nowrap">
-                        <span className="text-primary font-mono text-base sm:text-lg md:text-xl">02.</span>
-                        Where I&apos;ve Worked
+                        <span className="text-primary font-mono text-base sm:text-lg md:text-xl">{t.experience.number}</span>
+                        {t.experience.heading}
                     </h2>
-                    <span className="h-px flex-1 bg-border/60" />
+                    <span className="h-px flex-1 bg-border" />
                 </div>
 
                 <div className="flex flex-col md:flex-row gap-6 md:gap-10">
                     <div className="flex md:flex-col overflow-x-auto md:overflow-visible md:min-w-[180px]">
                         <div className="relative flex md:flex-col">
-                            <span className="hidden md:block absolute left-0 top-0 bottom-0 w-px bg-border/60" />
-                            <span className="md:hidden absolute left-0 right-0 bottom-0 h-px bg-border/60" />
+                            <span className="hidden md:block absolute left-0 top-0 bottom-0 w-px bg-border" />
+                            <span className="md:hidden absolute left-0 right-0 bottom-0 h-px bg-border" />
                             {jobs.map((j, i) => (
                                 <button
                                     key={j.company}

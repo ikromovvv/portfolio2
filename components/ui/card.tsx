@@ -1,16 +1,18 @@
-import type * as React from "react"
+import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
-function Card({ className, ...props }: React.ComponentProps<"div">) {
-    return (
+const Card = React.forwardRef<HTMLDivElement, React.ComponentProps<"div">>(
+    ({ className, ...props }, ref) => (
         <div
+            ref={ref}
             data-slot="card"
             className={cn("rounded-xl border bg-card text-card-foreground shadow", className)}
             {...props}
         />
     )
-}
+)
+Card.displayName = "Card"
 
 function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
     return <div data-slot="card-header" className={cn("flex flex-col gap-y-1.5 p-6", className)} {...props} />

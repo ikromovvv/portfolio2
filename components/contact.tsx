@@ -7,11 +7,12 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Mail, MapPin, Phone } from "lucide-react"
-import { sendMessageToTelegram } from "@/app/actions/send-message"
+import { Mail, MapPin } from "lucide-react"
+import { sendMessageToTelegram } from "@/actions/send-message"
 import {gsap} from "gsap";
 import {ScrollTrigger} from "gsap/ScrollTrigger";
 import {useGSAP} from "@gsap/react";
+import { useLanguage } from "@/lib/i18n";
 gsap.registerPlugin(ScrollTrigger);
 function TelegramIcon({ className }: { className?: string }) {
     return (
@@ -30,6 +31,7 @@ function TelegramIcon({ className }: { className?: string }) {
     )
 }
 export function Contact() {
+    const { t } = useLanguage();
     const [formData, setFormData] = useState({
         name: "",
         email: "",
@@ -51,17 +53,15 @@ export function Contact() {
 
 
     useGSAP(() => {
-        gsap.registerPlugin(ScrollTrigger)
-
         gsap.from(titleRef.current, {
             scrollTrigger: {
                 trigger: titleRef.current,
                 start: "top 80%",
                 toggleActions: "play none none reverse",
             },
-            y: -100,
+            y: -40,
             opacity: 0,
-            duration: 1,
+            duration: 0.7,
             ease: "power3.out",
         })
         gsap.from(subTitleRef.current, {
@@ -70,82 +70,28 @@ export function Contact() {
                 start: "top 90%",
                 toggleActions: "play none none reverse",
             },
-            y: 100,
+            y: 24,
             opacity: 0,
-            duration: 1,
+            duration: 0.7,
             ease: "power3.out",
         })
-        gsap.from(emailRef.current, {
+        gsap.from([emailRef.current, telegramRef.current, locationRef.current], {
             scrollTrigger: {
                 trigger: emailRef.current,
                 start: "top 90%",
                 toggleActions: "play none none reverse",
             },
-            x: -100,
+            y: 24,
             opacity: 0,
-            duration: 1,
-            ease: "power3.out",
-        })
-        gsap.from(telegramRef.current, {
-            scrollTrigger: {
-                trigger: telegramRef.current,
-                start: "top 90%",
-                toggleActions: "play none none reverse",
-            },
-            y: 100,
-            opacity: 0,
-            duration: 1,
-            ease: "power3.out",
-        })
-        gsap.from(locationRef.current, {
-            scrollTrigger: {
-                trigger: locationRef.current,
-                start: "top 90%",
-                toggleActions: "play none none reverse",
-            },
-            x: 100,
-            opacity: 0,
-            duration: 1,
+            duration: 0.6,
+            stagger: 0.08,
             ease: "power3.out",
         })
 
-    } , {scope: containerRef})
-
-    const formatPhoneNumber = (value: string) => {
-        // Remove all non-digits
-        const digits = value.replace(/\D/g, "")
-
-        // Extract digits after country code
-        let phoneDigits = ""
-        if (digits.startsWith("998")) {
-            phoneDigits = digits.slice(3) // Remove 998
-        } else {
-            phoneDigits = digits
-        }
-
-        // Limit to 9 digits
-        phoneDigits = phoneDigits.slice(0, 9)
-
-        let formatted = "+998"
-        if (phoneDigits.length > 0) {
-            formatted += " " + phoneDigits.slice(0, 2) // First 2 digits
-        }
-        if (phoneDigits.length > 2) {
-            formatted += " " + phoneDigits.slice(2, 5) // Next 3 digits
-        }
-        if (phoneDigits.length > 5) {
-            formatted += " " + phoneDigits.slice(5, 7) // Next 2 digits
-        }
-        if (phoneDigits.length > 7) {
-            formatted += " " + phoneDigits.slice(7, 9) // Last 2 digits
-        }
-
-        return formatted
-    }
+    } , {scope: containerRef, dependencies: [t]})
 
     const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         let value = e.target.value.trim()
-        // const formatted = formatPhoneNumber(e.target.value)
         if (value.length > 0 && !value.startsWith("+")) {
             value = "+" + value
         }
@@ -155,38 +101,33 @@ export function Contact() {
     }
 
     const validateUsername = (username: string): string | null => {
-        // Remove @ symbol for validation
         const cleanUsername = username.replace("@", "")
 
         if (cleanUsername.length === 0) {
-            return null // Empty is okay, will be caught by required field
+            return null
         }
 
-        // Check length (5-32 characters)
         if (cleanUsername.length < 5) {
-            return "Username kamida 5 ta belgidan iborat bo'lishi kerak"
+            return t.contact.usernameErrors.min
         }
         if (cleanUsername.length > 32) {
-            return "Username 32 ta belgidan oshmasligi kerak"
+            return t.contact.usernameErrors.max
         }
 
-        // Check for valid characters (only letters, numbers, underscores)
         const validCharsRegex = /^[a-zA-Z0-9_]+$/
         if (!validCharsRegex.test(cleanUsername)) {
-            return "Username faqat harflar, raqamlar va _ belgisidan iborat bo'lishi mumkin"
+            return t.contact.usernameErrors.chars
         }
 
-        // Check if starts or ends with underscore
         if (cleanUsername.startsWith("_") || cleanUsername.endsWith("_")) {
-            return "Username _ belgisi bilan boshlanishi yoki tugashi mumkin emas"
+            return t.contact.usernameErrors.edge
         }
 
-        // Check for consecutive underscores
         if (cleanUsername.includes("__")) {
-            return "Username ketma-ket __ belgilarini o'z ichiga olmaydi"
+            return t.contact.usernameErrors.double
         }
 
-        return null // Valid username
+        return null
     }
 
     const handleUsernameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -228,10 +169,10 @@ export function Contact() {
         setIsLoading(false)
 
         if (result.success) {
-            setStatus({ type: "success", message: result.message || "Message sent successfully!" })
+            setStatus({ type: "success", message: t.contact.successMessage })
             setFormData({ name: "", email: "", phone: "", username: "", message: "" })
         } else {
-            setStatus({ type: "error", message: result.error || "Failed to send message" })
+            setStatus({ type: "error", message: t.contact.errorMessage })
         }
     }
 
@@ -241,22 +182,20 @@ export function Contact() {
                 <div className="space-y-12">
                     <div className="space-y-4 text-center">
                         <p ref={titleRef} className="font-mono text-sm text-primary tracking-widest uppercase">
-                            05. What&apos;s Next?
+                            {t.contact.number}
                         </p>
                         <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground">
-                            Get In Touch
+                            {t.contact.heading}
                         </h2>
                         <p ref={subTitleRef} className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto">
-                            I&apos;m currently looking for new opportunities. Whether you have a question or just want to say hi,
-                            I&apos;ll try my best to get back to you!
+                            {t.contact.subtitle}
                         </p>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
                         <Card
                             ref={emailRef}
-                            className={`cursor-pointer hover:bg-accent/50 hover:scale-105 transition-all `}
-
+                            className="cursor-pointer hover:bg-accent/50 transition-colors"
                         >
                             <a href="mailto:isardor859@gmail.com">
                                 <CardHeader>
@@ -264,7 +203,7 @@ export function Contact() {
                                         <div className="p-2 bg-primary/10 rounded-lg">
                                             <Mail className="h-5 w-5 text-primary" />
                                         </div>
-                                        <CardTitle className="text-base sm:text-lg">Email</CardTitle>
+                                        <CardTitle className="text-base sm:text-lg">{t.contact.emailLabel}</CardTitle>
                                     </div>
                                 </CardHeader>
                                 <CardContent>
@@ -275,9 +214,7 @@ export function Contact() {
 
                         <Card
                             ref={telegramRef}
-
-                            className={`cursor-pointer hover:bg-accent/50 hover:scale-105 transition-all `}
-
+                            className="cursor-pointer hover:bg-accent/50 transition-colors"
                         >
                             <a href="https://t.me/ikromovvvl" target={"_blank"}>
                                 <CardHeader>
@@ -285,7 +222,7 @@ export function Contact() {
                                         <div className="p-2 bg-primary/10 rounded-lg">
                                             <TelegramIcon className="h-5 w-5 text-primary" />
                                         </div>
-                                        <CardTitle className="text-base sm:text-lg">Telegram username</CardTitle>
+                                        <CardTitle className="text-base sm:text-lg">{t.contact.telegramLabel}</CardTitle>
                                     </div>
                                 </CardHeader>
                                 <CardContent>
@@ -296,39 +233,38 @@ export function Contact() {
 
                         <Card
                             ref={locationRef}
-
-                            className={`sm:col-span-2 md:col-span-1 hover:scale-105 transition-transform `}
+                            className="sm:col-span-2 md:col-span-1"
                         >
                             <CardHeader>
                                 <div className="flex items-center gap-3">
                                     <div className="p-2 bg-primary/10 rounded-lg">
                                         <MapPin className="h-5 w-5 text-primary" />
                                     </div>
-                                    <CardTitle className="text-base sm:text-lg">Location</CardTitle>
+                                    <CardTitle className="text-base sm:text-lg">{t.contact.locationLabel}</CardTitle>
                                 </div>
                             </CardHeader>
                             <CardContent>
-                                <CardDescription className="text-sm">Tashkent, Uzbekistan</CardDescription>
+                                <CardDescription className="text-sm">{t.contact.locationValue}</CardDescription>
                             </CardContent>
                         </Card>
                     </div>
 
-                    <Card className={``}>
+                    <Card>
                         <CardHeader>
-                            <CardTitle className="text-lg sm:text-xl">Send me a message</CardTitle>
+                            <CardTitle className="text-lg sm:text-xl">{t.contact.formHeading}</CardTitle>
                             <CardDescription className="text-sm sm:text-base">
-                                Fill out the form below and I'll get back to you as soon as possible.
+                                {t.contact.formSubtitle}
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
                             <form onSubmit={handleSubmit} className="space-y-4">
                                 <div className="space-y-2">
                                     <label htmlFor="name" className="text-sm font-medium">
-                                        Name
+                                        {t.contact.nameLabel}
                                     </label>
                                     <Input
                                         id="name"
-                                        placeholder="Your name"
+                                        placeholder={t.contact.namePlaceholder}
                                         value={formData.name}
                                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                                         required
@@ -337,12 +273,12 @@ export function Contact() {
                                 </div>
                                 <div className="space-y-2">
                                     <label htmlFor="email" className="text-sm font-medium">
-                                        Email
+                                        {t.contact.emailFieldLabel}
                                     </label>
                                     <Input
                                         id="email"
                                         type="email"
-                                        placeholder="your.email@example.com"
+                                        placeholder={t.contact.emailPlaceholder}
                                         value={formData.email}
                                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                                         required
@@ -352,7 +288,7 @@ export function Contact() {
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div className="space-y-2">
                                         <label htmlFor="username" className="text-sm font-medium">
-                                            Telegram Username
+                                            {t.contact.usernameLabel}
                                         </label>
                                         <Input
                                             id="username"
@@ -370,7 +306,7 @@ export function Contact() {
                                     </div>
                                     <div className="space-y-2">
                                         <label htmlFor="phone" className="text-sm font-medium">
-                                            Phone Number
+                                            {t.contact.phoneLabel}
                                         </label>
                                         <Input
                                             id="phone"
@@ -383,16 +319,15 @@ export function Contact() {
                                             className="font-mono"
                                             maxLength={15}
                                         />
-                                        {/*<p className="text-xs text-muted-foreground">Format: +998 XX XXX XX XX</p>*/}
                                     </div>
                                 </div>
                                 <div className="space-y-2">
                                     <label htmlFor="message" className="text-sm font-medium">
-                                        Message
+                                        {t.contact.messageLabel}
                                     </label>
                                     <Textarea
                                         id="message"
-                                        placeholder="Your message..."
+                                        placeholder={t.contact.messagePlaceholder}
                                         rows={5}
                                         value={formData.message}
                                         onChange={(e) => setFormData({ ...formData, message: e.target.value })}
@@ -413,10 +348,10 @@ export function Contact() {
                                 )}
                                 <Button
                                     type="submit"
-                                    className="w-full hover:scale-105 transition-transform"
+                                    className="w-full"
                                     disabled={isLoading || !!usernameError}
                                 >
-                                    {isLoading ? "Sending..." : "Send Message"}
+                                    {isLoading ? t.contact.submitting : t.contact.submit}
                                 </Button>
                             </form>
                         </CardContent>

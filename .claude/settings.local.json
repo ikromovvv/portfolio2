@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx tsc *)",
+      "Bash(mv src/lib/i18n.tsx lib/i18n.tsx)",
+      "Bash(rmdir src/lib)",
+      "Bash(npm run *)",
+      "Read(//tmp/**)",
+      "Skill(run)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:5173/)",
+      "Bash(chromium-cli --help)",
+      "Bash(npx --yes playwright --version)",
+      "Bash(npx playwright *)",
+      "Bash(npm root *)",
+      "Read(//c/Users/shahz/**)",
+      "Bash(PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-save playwright@1.61.1)",
+      "Bash(node \"C:\\\\Users\\\\shahz\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-shahz-WebstormProjects-posrt2-0\\\\1fd2e6e1-a83f-408e-9308-b05f810109e7\\\\scratchpad\\\\verify.mjs\")",
+      "Bash(cp \"C:\\\\Users\\\\shahz\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-shahz-WebstormProjects-posrt2-0\\\\1fd2e6e1-a83f-408e-9308-b05f810109e7\\\\scratchpad\\\\verify.mjs\" \"C:\\\\Users\\\\shahz\\\\WebstormProjects\\\\posrt2.0\\\\__verify.mjs\")",
+      "Bash(node __verify.mjs)",
+      "Bash(node __diag.mjs)",
+      "Bash(node __diag2.mjs)",
+      "Bash(node __diag3.mjs)",
+      "Bash(node __diag4.mjs)",
+      "Bash(rm -f \"C:\\\\Users\\\\shahz\\\\WebstormProjects\\\\posrt2.0\\\\__diag.mjs\" \"C:\\\\Users\\\\shahz\\\\WebstormProjects\\\\posrt2.0\\\\__diag2.mjs\" \"C:\\\\Users\\\\shahz\\\\WebstormProjects\\\\posrt2.0\\\\__diag3.mjs\" \"C:\\\\Users\\\\shahz\\\\WebstormProjects\\\\posrt2.0\\\\__diag4.mjs\")",
+      "Bash(node __verify2.mjs)"
+    ]
+  }
+}
