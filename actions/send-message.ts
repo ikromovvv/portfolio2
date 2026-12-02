@@ -1,45 +1,27 @@
+// Sends the contact form through our own /api/contact function, which holds
+// the Telegram bot token server-side.
 export async function sendMessageToTelegram(formData: FormData) {
+  const payload = {
+    name: formData.get("name"),
+    email: formData.get("email"),
+    phone: formData.get("phone"),
+    username: formData.get("username"),
+    message: formData.get("message"),
+  };
+
   try {
-    const name = formData.get("name");
-    const email = formData.get("email");
-    const phone = formData.get("phone");
-    const username = formData.get("username");
-    const message = formData.get("message");
-
-    const text = `
-New Message from Portfolio:
-Name: ${name}
-Email: ${email}
-Phone: ${phone}
-Username: ${username}
-Message: ${message}
-    `;
-
-    const token = import.meta.env.VITE_TELEGRAM_BOT_TOKEN;
-    const chatId = import.meta.env.VITE_TELEGRAM_CHAT_ID;
-
-    if (!token || !chatId) {
-      console.warn("Telegram bot token or chat id is not provided. Mocking success.");
-      return { success: true, message: "Message sent successfully!" };
-    }
-
-    const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    const response = await fetch("/api/contact", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text,
-      }),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
     });
+    const result = await response.json().catch(() => null);
 
-    if (response.ok) {
+    if (response.ok && result?.success) {
       return { success: true, message: "Message sent successfully!" };
-    } else {
-      return { success: false, error: "Failed to send message to Telegram." };
     }
-  } catch (error) {
+    return { success: false, error: result?.error || "Failed to send message to Telegram." };
+  } catch {
     return { success: false, error: "An unexpected error occurred." };
   }
 }

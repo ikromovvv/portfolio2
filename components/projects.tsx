@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { ExternalLink, Github, Folder, Images, ArrowUpRight } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import img from "./img.png";
+import img from "./img.webp";
 import { useGSAP } from "@gsap/react";
 import { useLanguage } from "@/lib/i18n";
 import { useProjectsData } from "@/lib/projects-context";

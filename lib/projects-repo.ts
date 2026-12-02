@@ -35,16 +35,7 @@ export function toProjectItem(row: ProjectRow, lang: Lang): ProjectItem {
     }
 }
 
-/** URL slug from the English title, e.g. "OXY Shop — CS2 Skins" -> "oxy-shop". */
-export function projectSlug(row: Pick<ProjectRow, "id" | "title_en">): string {
-    const base = (row.title_en || "").split(/\s+[—–-]\s+/)[0]
-    const slug = base
-        .toLowerCase()
-        .normalize("NFKD")
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "")
-    return slug || row.id
-}
+export { projectSlug } from "@/lib/slug"
 
 export async function fetchProjects(): Promise<ProjectRow[]> {
     const { data, error } = await supabase

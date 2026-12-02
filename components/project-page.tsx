@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, ExternalLink, Github, Folder, Images, Maximize2 } from "lucide-react";
 import { Image } from "antd";
-import fallbackImg from "./img.png";
+import fallbackImg from "./img.webp";
 import { useLanguage } from "@/lib/i18n";
 import { useProjectsData } from "@/lib/projects-context";
 import { projectSlug, toProjectItem } from "@/lib/projects-repo";
@@ -40,9 +40,11 @@ export function ProjectPage({ slug }: { slug: string }) {
     }, [slug]);
 
     useEffect(() => {
-        if (project) document.title = `${project.title} — Sardor Ikromov`;
+        if (!project) return;
+        const previous = document.title;
+        document.title = `${project.title} — Sardor Ikromov`;
         return () => {
-            document.title = "Sardor Ikromov";
+            document.title = previous;
         };
     }, [project]);
 
