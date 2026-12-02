@@ -3,10 +3,12 @@ import { Button } from "@/components/ui/button"
 import { signOutAdmin } from "@/lib/projects-repo"
 import { AdminProjectsPanel } from "@/components/admin/admin-projects-panel"
 import { AdminSkillsPanel } from "@/components/admin/admin-skills-panel"
+import { AdminJobsPanel } from "@/components/admin/admin-jobs-panel"
 
 const TABS = [
     { id: "projects", label: "Projects" },
     { id: "skills", label: "Skills" },
+    { id: "experience", label: "Experience" },
 ] as const
 
 type Tab = (typeof TABS)[number]["id"]
@@ -38,7 +40,9 @@ export function AdminDashboard() {
                     </Button>
                 </div>
 
-                {tab === "projects" ? <AdminProjectsPanel /> : <AdminSkillsPanel />}
+                {tab === "projects" && <AdminProjectsPanel />}
+                {tab === "skills" && <AdminSkillsPanel />}
+                {tab === "experience" && <AdminJobsPanel />}
             </div>
         </div>
     )

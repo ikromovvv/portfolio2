@@ -5,12 +5,15 @@ import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLanguage } from "@/lib/i18n";
+import { useJobsData } from "@/lib/jobs-context";
+import { toJob } from "@/lib/jobs-repo";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 export function Experience() {
-    const { t } = useLanguage();
-    const jobs = t.jobs;
+    const { t, lang } = useLanguage();
+    const { rows } = useJobsData();
+    const jobs = rows.map((row) => toJob(row, lang));
     const sectionRef = useRef<HTMLElement | null>(null);
     const headerRef = useRef<HTMLDivElement | null>(null);
     const panelRef = useRef<HTMLDivElement | null>(null);
@@ -51,6 +54,8 @@ export function Experience() {
     );
 
     const job = jobs[active];
+
+    if (!job) return null;
 
     return (
         <section

@@ -4,6 +4,7 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { LanguageProvider } from "@/lib/i18n"
 import { ProjectsProvider } from "@/lib/projects-context"
 import { SkillsProvider } from "@/lib/skills-context"
+import { JobsProvider } from "@/lib/jobs-context"
 import { AdminApp } from "@/components/admin/admin-app"
 import { Analytics } from "@vercel/analytics/react"
 import { trackVisit } from "@/lib/analytics"
@@ -23,7 +24,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <LanguageProvider>
           <ProjectsProvider>
             <SkillsProvider>
-              {isAdmin ? <AdminApp /> : <App />}
+              <JobsProvider>
+                {isAdmin ? <AdminApp /> : <App />}
+              </JobsProvider>
             </SkillsProvider>
           </ProjectsProvider>
         </LanguageProvider>

@@ -13,11 +13,13 @@ import {CursorGlow} from "@/components/cursor-glow";
 import {ConfigProvider} from "antd";
 import {useProjectsData} from "@/lib/projects-context";
 import {useSkillsData} from "@/lib/skills-context";
+import {useJobsData} from "@/lib/jobs-context";
 
 export default function App() {
     const [loading, setLoading] = useState(true);
     const {loading: projectsLoading} = useProjectsData();
     const {loading: skillsLoading} = useSkillsData();
+    const {loading: jobsLoading} = useJobsData();
 
     return (
         <ConfigProvider
@@ -39,7 +41,7 @@ export default function App() {
         >
             <div>
                 {loading ? (
-                    <Loader isReady={!projectsLoading && !skillsLoading} onComplete={() => setLoading(false)}/>
+                    <Loader isReady={!projectsLoading && !skillsLoading && !jobsLoading} onComplete={() => setLoading(false)}/>
                 ) : (
                     <div className="min-h-screen flex flex-col">
                         <CursorGlow/>
