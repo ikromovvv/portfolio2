@@ -84,6 +84,14 @@ export interface Dictionary {
         githubAria: string
         liveAria: string
         modalTagsHeading: string
+        backToProjects: string
+        projectLabel: string
+        overviewHeading: string
+        galleryHeading: string
+        linksHeading: string
+        prevProject: string
+        nextProject: string
+        notFound: string
     }
     contact: {
         number: string
@@ -225,6 +233,14 @@ const en: Dictionary = {
         githubAria: "GitHub",
         liveAria: "Live",
         modalTagsHeading: "Frameworks & Languages",
+        backToProjects: "Back to projects",
+        projectLabel: "Project",
+        overviewHeading: "Overview",
+        galleryHeading: "Screenshots",
+        linksHeading: "Links",
+        prevProject: "Previous project",
+        nextProject: "Next project",
+        notFound: "Project not found",
     },
     contact: {
         number: "05.",
@@ -367,6 +383,14 @@ const uz: Dictionary = {
         githubAria: "GitHub",
         liveAria: "Sayt",
         modalTagsHeading: "Freymvork va tillar",
+        backToProjects: "Loyihalarga qaytish",
+        projectLabel: "Loyiha",
+        overviewHeading: "Loyiha haqida",
+        galleryHeading: "Skrinshotlar",
+        linksHeading: "Havolalar",
+        prevProject: "Oldingi loyiha",
+        nextProject: "Keyingi loyiha",
+        notFound: "Loyiha topilmadi",
     },
     contact: {
         number: "05.",
@@ -509,6 +533,14 @@ const ru: Dictionary = {
         githubAria: "GitHub",
         liveAria: "Сайт",
         modalTagsHeading: "Фреймворки и языки",
+        backToProjects: "Назад к проектам",
+        projectLabel: "Проект",
+        overviewHeading: "О проекте",
+        galleryHeading: "Скриншоты",
+        linksHeading: "Ссылки",
+        prevProject: "Предыдущий проект",
+        nextProject: "Следующий проект",
+        notFound: "Проект не найден",
     },
     contact: {
         number: "05.",

@@ -1,27 +1,25 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { Badge } from "@/components/ui/badge";
-import { ExternalLink, Github, Folder } from "lucide-react";
+import { useRef } from "react";
+import { ExternalLink, Github, Folder, Images, ArrowUpRight } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Collapse, Modal, Image } from "antd";
 import img from "./img.png";
 import { useGSAP } from "@gsap/react";
-import { ProjectItem, useLanguage } from "@/lib/i18n";
+import { useLanguage } from "@/lib/i18n";
 import { useProjectsData } from "@/lib/projects-context";
-import { toProjectItem } from "@/lib/projects-repo";
+import { projectSlug, toProjectItem } from "@/lib/projects-repo";
+import { linkHandler, navigate } from "@/lib/router";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const emptyProject: ProjectItem = {
-    demo: "",
-    description: "",
-    github: "",
-    image: [],
-    tags: [],
-    title: "",
-};
+function hostOf(url: string): string {
+    try {
+        return new URL(url).hostname.replace(/^www\./, "");
+    } catch {
+        return "";
+    }
+}
 
 export function Projects() {
     const { t, lang } = useLanguage();
@@ -29,13 +27,14 @@ export function Projects() {
     const containerRef = useRef<HTMLDivElement>(null);
     const titleRef = useRef<HTMLDivElement | null>(null);
     const subTitleRef = useRef<HTMLParagraphElement | null>(null);
-    const [showModal, setShowModal] = useState(false);
-    const [item, setItem] = useState<ProjectItem>(emptyProject);
-
     // Turon Platform has no remote screenshots — fall back to the bundled local asset.
-    const projects = rows
-        .map((row) => toProjectItem(row, lang))
-        .map((p) => (p.image.length === 0 ? { ...p, image: [img] } : p));
+    const projects = rows.map((row) => {
+        const p = toProjectItem(row, lang);
+        return {
+            ...(p.image.length === 0 ? { ...p, image: [img] } : p),
+            href: `/projects/${projectSlug(row)}`,
+        };
+    });
 
     useGSAP(
         () => {
@@ -116,118 +115,128 @@ export function Projects() {
                         <p className="font-mono text-sm text-destructive">{error}</p>
                     )}
 
-                    <div className="space-y-24 sm:space-y-32">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
                         {projects.map((project, index) => {
-                            const isReversed = index % 2 === 1;
+                            const isWide = index === 0;
+                            const host = hostOf(project.demo);
+                            const tags = project.tags.slice(0, isWide ? 8 : 5);
+                            const hiddenTags = project.tags.length - tags.length;
                             return (
                                 <article
-                                    key={project.title}
-                                    className="feature-card relative grid grid-cols-1 md:grid-cols-12 items-center gap-y-6 md:gap-y-0"
+                                    key={`${project.title}-${index}`}
+                                    onClick={(e) => {
+                                        // Whole card opens the project page; inner links/buttons keep their own action.
+                                        if ((e.target as HTMLElement).closest("a,button")) return;
+                                        navigate(project.href);
+                                    }}
+                                    className={`feature-card group relative flex flex-col overflow-hidden rounded-xl border border-border bg-card/60 cursor-pointer transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5 ${
+                                        isWide ? "md:col-span-2 lg:flex-row" : ""
+                                    }`}
                                 >
-                                    <div
-                                        className={`md:col-span-7 md:row-start-1 ${
-                                            isReversed
-                                                ? "md:col-start-6"
-                                                : "md:col-start-1"
+                                    <a
+                                        href={project.href}
+                                        onClick={linkHandler(project.href)}
+                                        aria-label={`${t.projects.detailsAria}: ${project.title}`}
+                                        className={`relative block w-full border-b border-border bg-muted/40 ${
+                                            isWide ? "lg:w-[58%] lg:shrink-0 lg:border-b-0 lg:border-r" : ""
                                         }`}
                                     >
-                                        <a
-                                            href={project.demo}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="relative block group rounded-md overflow-hidden border border-border"
-                                        >
+                                        <div className="flex items-center gap-1.5 px-3 py-2 border-b border-border bg-background/60">
+                                            <span className="h-2.5 w-2.5 rounded-full bg-red-400/70" />
+                                            <span className="h-2.5 w-2.5 rounded-full bg-yellow-400/70" />
+                                            <span className="h-2.5 w-2.5 rounded-full bg-green-400/70" />
+                                            {host && (
+                                                <span className="ml-3 truncate rounded bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
+                                                    {host}
+                                                </span>
+                                            )}
+                                        </div>
+                                        <div className={`relative overflow-hidden ${isWide ? "aspect-[16/10] lg:aspect-auto lg:h-[calc(100%-37px)]" : "aspect-[16/10]"}`}>
                                             {project.image[0] ? (
                                                 // eslint-disable-next-line @next/next/no-img-element
                                                 <img
                                                     src={project.image[0]}
                                                     alt={project.title}
-                                                    className="w-full h-full object-cover aspect-[16/10] transition-transform duration-500 group-hover:scale-[1.02]"
+                                                    loading="lazy"
+                                                    className="absolute inset-0 h-full w-full object-cover object-left-top origin-top-left transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                                                 />
                                             ) : (
-                                                <div className="aspect-[16/10] flex items-center justify-center bg-muted">
+                                                <div className="absolute inset-0 flex items-center justify-center">
                                                     <Folder className="h-12 w-12 text-muted-foreground" />
                                                 </div>
                                             )}
-                                        </a>
-                                    </div>
+                                            {project.image.length > 1 && (
+                                                <span className="absolute right-3 bottom-3 flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-2.5 py-1 font-mono text-[11px] text-white backdrop-blur-sm">
+                                                    <Images className="h-3.5 w-3.5" />
+                                                    {project.image.length}
+                                                </span>
+                                            )}
+                                        </div>
+                                    </a>
 
-                                    <div
-                                        className={`md:col-span-6 md:row-start-1 z-20 ${
-                                            isReversed
-                                                ? "md:col-start-1 md:text-left"
-                                                : "md:col-start-7 md:text-right"
-                                        }`}
-                                    >
-                                        <p className="font-mono text-xs sm:text-sm text-primary tracking-widest">
-                                            {t.projects.featuredLabel}
+                                    <div className={`flex flex-1 flex-col p-5 sm:p-6 ${isWide ? "lg:p-8 lg:justify-center" : ""}`}>
+                                        <p className="font-mono text-xs text-primary tracking-widest">
+                                            {String(index + 1).padStart(2, "0")}
+                                            {isWide && <span className="text-muted-foreground"> / {t.projects.featuredLabel}</span>}
                                         </p>
-                                        <h3 className="mt-2 text-xl sm:text-2xl md:text-[28px] font-bold text-foreground">
-                                            <a
-                                                href={project.demo}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="hover:text-primary transition-colors"
-                                            >
+                                        <h3 className={`mt-2 font-bold text-foreground leading-snug transition-colors group-hover:text-primary ${isWide ? "text-2xl sm:text-[28px]" : "text-xl"}`}>
+                                            <a href={project.href} onClick={linkHandler(project.href)}>
                                                 {project.title}
                                             </a>
                                         </h3>
+                                        <p className={`mt-3 text-sm sm:text-[15px] text-muted-foreground leading-relaxed ${isWide ? "line-clamp-5" : "line-clamp-3"}`}>
+                                            {project.description}
+                                        </p>
 
-                                        <div
-                                            className={`mt-5 p-5 sm:p-6 rounded-md bg-card border border-border ${
-                                                isReversed ? "" : "md:-ml-16"
-                                            }`}
-                                        >
-                                            <p className="text-sm sm:text-[15px] text-muted-foreground leading-relaxed">
-                                                {project.description}
-                                            </p>
-                                        </div>
+                                        {tags.length > 0 && (
+                                            <ul className="mt-5 flex flex-wrap gap-2">
+                                                {tags.map((tag, i) => (
+                                                    <li
+                                                        key={`${tag}-${i}`}
+                                                        className="rounded-full border border-border bg-background/50 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground"
+                                                    >
+                                                        {tag}
+                                                    </li>
+                                                ))}
+                                                {hiddenTags > 0 && (
+                                                    <li className="rounded-full px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                                                        +{hiddenTags}
+                                                    </li>
+                                                )}
+                                            </ul>
+                                        )}
 
-                                        <ul
-                                            className={`mt-5 flex flex-wrap gap-x-4 gap-y-2 font-mono text-xs text-muted-foreground ${
-                                                isReversed
-                                                    ? "justify-start"
-                                                    : "md:justify-end"
-                                            }`}
-                                        >
-                                            {project.tags.map((tag) => (
-                                                <li key={tag}>{tag}</li>
-                                            ))}
-                                        </ul>
-
-                                        <div
-                                            className={`mt-5 flex items-center gap-4 text-foreground ${
-                                                isReversed ? "" : "md:justify-end"
-                                            }`}
-                                        >
-                                            <button
-                                                onClick={() => {
-                                                    setShowModal(true);
-                                                    setItem(project);
-                                                }}
-                                                aria-label={t.projects.detailsAria}
-                                                className="hover:text-primary transition-colors"
-                                            >
-                                                <Folder className="h-5 w-5" />
-                                            </button>
+                                        <div className="mt-auto flex flex-wrap items-center gap-2 pt-6">
                                             <a
-                                                href={project.github}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                aria-label={t.projects.githubAria}
-                                                className="hover:text-primary transition-colors"
+                                                href={project.href}
+                                                onClick={linkHandler(project.href)}
+                                                className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                                             >
-                                                <Github className="h-5 w-5" />
+                                                {t.projects.detailsAria}
+                                                <ArrowUpRight className="h-4 w-4" />
                                             </a>
-                                            <a
-                                                href={project.demo}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                aria-label={t.projects.liveAria}
-                                                className="hover:text-primary transition-colors"
-                                            >
-                                                <ExternalLink className="h-5 w-5" />
-                                            </a>
+                                            {project.demo && (
+                                                <a
+                                                    href={project.demo}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="inline-flex items-center gap-2 rounded-md bg-primary/10 px-3 py-1.5 text-sm text-primary transition-colors hover:bg-primary/20"
+                                                >
+                                                    <ExternalLink className="h-4 w-4" />
+                                                    {t.projects.liveAria}
+                                                </a>
+                                            )}
+                                            {project.github && (
+                                                <a
+                                                    href={project.github}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    aria-label={t.projects.githubAria}
+                                                    className="ml-auto rounded-md p-1.5 text-muted-foreground transition-colors hover:text-primary"
+                                                >
+                                                    <Github className="h-5 w-5" />
+                                                </a>
+                                            )}
                                         </div>
                                     </div>
                                 </article>
@@ -236,52 +245,6 @@ export function Projects() {
                     </div>
                 </div>
             </div>
-
-            <Modal
-                title={item.title}
-                closable={{ "aria-label": "Close" }}
-                open={showModal}
-                onOk={() => setShowModal(false)}
-                onCancel={() => setShowModal(false)}
-            >
-                <div className="flex flex-col gap-2">
-                    <h2>{item.description}</h2>
-
-                    <Collapse
-                        size="small"
-                        items={[
-                            {
-                                key: "1",
-                                label: t.projects.modalTagsHeading,
-                                children: (
-                                    <div className="flex flex-wrap gap-2">
-                                        {item.tags.map((tag) => (
-                                            <Badge key={tag} variant="default">
-                                                <span className="text-[14px] cursor-pointer">{tag}</span>
-                                            </Badge>
-                                        ))}
-                                    </div>
-                                ),
-                            },
-                        ]}
-                    />
-                    {item.image.length > 0 && (
-                        <div className="flex flex-wrap gap-2 justify-center">
-                            {item.image.map((src) =>
-                                src ? (
-                                    <Image
-                                        key={src}
-                                        width={"49%"}
-                                        className="rounded-md"
-                                        src={src}
-                                        alt="Project preview"
-                                    />
-                                ) : null
-                            )}
-                        </div>
-                    )}
-                </div>
-            </Modal>
         </section>
     );
 }

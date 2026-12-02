@@ -1,4 +1,4 @@
-import React, {useState} from "react";
+import React, {useEffect, useState} from "react";
 import {Hero} from "@/components/hero"
 import {About} from "@/components/about"
 import {Experience} from "@/components/experience"
@@ -14,12 +14,27 @@ import {ConfigProvider} from "antd";
 import {useProjectsData} from "@/lib/projects-context";
 import {useSkillsData} from "@/lib/skills-context";
 import {useJobsData} from "@/lib/jobs-context";
+import {ProjectPage} from "@/components/project-page";
+import {matchProjectSlug, usePathname} from "@/lib/router";
 
 export default function App() {
     const [loading, setLoading] = useState(true);
     const {loading: projectsLoading} = useProjectsData();
     const {loading: skillsLoading} = useSkillsData();
     const {loading: jobsLoading} = useJobsData();
+    const pathname = usePathname();
+    const projectSlug = matchProjectSlug(pathname);
+
+    // Coming back from a project page to "/#section": scroll once the home sections exist.
+    useEffect(() => {
+        if (loading || projectSlug) return;
+        const id = window.location.hash.slice(1);
+        if (!id) return;
+        const frame = requestAnimationFrame(() => {
+            document.getElementById(id)?.scrollIntoView();
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [loading, projectSlug]);
 
     return (
         <ConfigProvider
@@ -47,12 +62,18 @@ export default function App() {
                         <CursorGlow/>
                         <Navigation/>
                         <main className="flex-1">
-                            <Hero/>
-                            <About/>
-                            <Experience/>
-                            <Skills/>
-                            <Projects/>
-                            <Contact/>
+                            {projectSlug ? (
+                                <ProjectPage slug={projectSlug}/>
+                            ) : (
+                                <>
+                                    <Hero/>
+                                    <About/>
+                                    <Experience/>
+                                    <Skills/>
+                                    <Projects/>
+                                    <Contact/>
+                                </>
+                            )}
                         </main>
                         <Footer/>
                     </div>

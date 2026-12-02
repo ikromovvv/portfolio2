@@ -5,6 +5,7 @@ import { Menu, X } from "lucide-react"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { LanguageSwitcher } from "@/components/language-switcher"
 import { useLanguage } from "@/lib/i18n"
+import { navigate } from "@/lib/router"
 
 export function Navigation() {
     const { t } = useLanguage()
@@ -47,6 +48,9 @@ export function Navigation() {
         const element = document.getElementById(sectionId)
         if (element) {
             element.scrollIntoView({ behavior: "smooth" })
+        } else {
+            // On a project page the home sections aren't rendered: go home, App scrolls to the hash.
+            navigate(`/#${sectionId}`)
         }
         setMobileMenuOpen(false)
     }
