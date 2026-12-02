@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js"
-import { projectSlug } from "../lib/slug"
+// ".js" is required: the project is ESM and Node won't resolve extensionless paths on Vercel.
+import { projectSlug } from "../lib/slug.js"
 
 // Served at /sitemap.xml (see vercel.json). Built from the projects table on
 // each request, so new projects show up without a redeploy.
