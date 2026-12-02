@@ -148,9 +148,9 @@ const en: Dictionary = {
     hero: {
         greeting: "Hi, my name is",
         name: "Sardor Ikromov.",
-        tagline: "I build things for the web.",
+        tagline: "I build fast, friendly web apps.",
         description:
-            "I'm a Frontend Developer with 3+ years of experience building high-performance, scalable, and responsive web applications. Currently, I'm focused on building accessible, human-centered products at {{company}}.",
+            "I'm a Frontend Developer with 3+ years of experience turning ideas into fast, accessible and scalable web apps with React, Next.js and TypeScript. At {{company}}, I build platforms that education centers and government organizations rely on every day.",
         company: "Gennis",
         cta: "Check out my work",
     },
@@ -298,9 +298,9 @@ const uz: Dictionary = {
     hero: {
         greeting: "Salom, mening ismim",
         name: "Sardor Ikromov.",
-        tagline: "Men veb uchun narsalar yarataman.",
+        tagline: "Tez va qulay veb-ilovalar yarataman.",
         description:
-            "Men yuqori unumli, kengaytiriladigan va responsive veb-ilovalar yaratishda 3 yildan ortiq tajribaga ega Frontend dasturchiman. Hozirda foydalanuvchilar uchun qulay va inson e'tiborida qurilgan mahsulotlarni {{company}} kompaniyasida yarataman.",
+            "3 yildan ortiq tajribaga ega Frontend dasturchiman. React, Next.js va TypeScript yordamida g'oyalarni tez ishlaydigan, qulay va o'sishga tayyor veb-ilovalarga aylantiraman. Hozir {{company}} jamoasida ta'lim markazlari va davlat tashkilotlari har kuni foydalanadigan platformalarni ishlab chiqyapman.",
         company: "Gennis",
         cta: "Loyihalarimni ko'rish",
     },
@@ -448,9 +448,9 @@ const ru: Dictionary = {
     hero: {
         greeting: "Привет, меня зовут",
         name: "Сардор Икромов.",
-        tagline: "Я создаю вещи для веба.",
+        tagline: "Создаю быстрые и удобные веб-приложения.",
         description:
-            "Я Frontend-разработчик с опытом более 3 лет в создании высокопроизводительных, масштабируемых и адаптивных веб-приложений. Сейчас я сосредоточен на создании доступных и удобных для пользователя продуктов в компании {{company}}.",
+            "Я Frontend-разработчик с опытом более 3 лет: превращаю идеи в быстрые, удобные и масштабируемые веб-приложения на React, Next.js и TypeScript. В {{company}} разрабатываю платформы, которыми каждый день пользуются образовательные центры и государственные организации.",
         company: "Gennis",
         cta: "Посмотреть мои работы",
     },
