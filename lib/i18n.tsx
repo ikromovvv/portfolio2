@@ -40,6 +40,8 @@ export interface Dictionary {
         resume: string
         menuToggle: string
         home: string
+        menuLabel: string
+        skipToContent: string
     }
     loader: {
         tagline: string
@@ -115,6 +117,7 @@ export interface Dictionary {
         submitting: string
         successMessage: string
         errorMessage: string
+        rateLimitedMessage: string
         usernameErrors: {
             min: string
             max: string
@@ -140,6 +143,8 @@ const en: Dictionary = {
         resume: "Resume",
         menuToggle: "Toggle menu",
         home: "Home",
+        menuLabel: "Main menu",
+        skipToContent: "Skip to content",
     },
     loader: {
         tagline: "Preparing the experience…",
@@ -265,6 +270,7 @@ const en: Dictionary = {
         submitting: "Sending...",
         successMessage: "Message sent successfully!",
         errorMessage: "Something went wrong. Please try again.",
+        rateLimitedMessage: "You've sent several messages in a row. Please try again in a few minutes.",
         usernameErrors: {
             min: "Username must be at least 5 characters",
             max: "Username must not exceed 32 characters",
@@ -290,6 +296,8 @@ const uz: Dictionary = {
         resume: "Rezyume",
         menuToggle: "Menyuni ochish/yopish",
         home: "Bosh sahifa",
+        menuLabel: "Asosiy menyu",
+        skipToContent: "Kontentga o'tish",
     },
     loader: {
         tagline: "Tajriba tayyorlanmoqda…",
@@ -415,6 +423,7 @@ const uz: Dictionary = {
         submitting: "Yuborilmoqda...",
         successMessage: "Xabar muvaffaqiyatli yuborildi!",
         errorMessage: "Xatolik yuz berdi. Qaytadan urinib ko'ring.",
+        rateLimitedMessage: "Ketma-ket bir nechta xabar yubordingiz. Bir necha daqiqadan keyin qayta urinib ko'ring.",
         usernameErrors: {
             min: "Username kamida 5 ta belgidan iborat bo'lishi kerak",
             max: "Username 32 ta belgidan oshmasligi kerak",
@@ -440,6 +449,8 @@ const ru: Dictionary = {
         resume: "Резюме",
         menuToggle: "Открыть/закрыть меню",
         home: "Главная",
+        menuLabel: "Главное меню",
+        skipToContent: "Перейти к содержимому",
     },
     loader: {
         tagline: "Готовим интерфейс…",
@@ -565,6 +576,7 @@ const ru: Dictionary = {
         submitting: "Отправка...",
         successMessage: "Сообщение успешно отправлено!",
         errorMessage: "Что-то пошло не так. Попробуйте ещё раз.",
+        rateLimitedMessage: "Вы отправили несколько сообщений подряд. Попробуйте снова через несколько минут.",
         usernameErrors: {
             min: "Имя пользователя должно содержать не менее 5 символов",
             max: "Имя пользователя не должно превышать 32 символов",

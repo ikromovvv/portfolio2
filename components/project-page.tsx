@@ -124,7 +124,7 @@ export function ProjectPage({ slug }: { slug: string }) {
                         <span className="h-3 w-3 rounded-full bg-yellow-400/70" />
                         <span className="h-3 w-3 rounded-full bg-green-400/70" />
                         {host && (
-                            <span className="ml-3 truncate rounded bg-muted px-2.5 py-0.5 font-mono text-xs text-muted-foreground">
+                            <span className="ml-3 truncate rounded bg-muted px-2.5 py-0.5 font-mono text-xs text-foreground/70">
                                 {host}
                             </span>
                         )}
@@ -200,7 +200,7 @@ export function ProjectPage({ slug }: { slug: string }) {
                         </p>
                     </section>
 
-                    <aside className="space-y-6">
+                    <div className="space-y-6">
                         <div className="rounded-xl border border-border bg-card/60 p-5">
                             <h3 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
                                 {t.projects.modalTagsHeading}
@@ -242,10 +242,13 @@ export function ProjectPage({ slug }: { slug: string }) {
                                 </ul>
                             </div>
                         )}
-                    </aside>
+                    </div>
                 </div>
 
-                <nav className="mt-16 grid gap-4 sm:grid-cols-2 border-t border-border pt-8">
+                <nav
+                    aria-label={`${t.projects.prevProject} / ${t.projects.nextProject}`}
+                    className="mt-16 grid gap-4 sm:grid-cols-2 border-t border-border pt-8"
+                >
                     {prev ? (
                         <ProjectNavLink row={prev} label={t.projects.prevProject} lang={lang} direction="prev" />
                     ) : (

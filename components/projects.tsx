@@ -146,7 +146,7 @@ export function Projects() {
                                             <span className="h-2.5 w-2.5 rounded-full bg-yellow-400/70" />
                                             <span className="h-2.5 w-2.5 rounded-full bg-green-400/70" />
                                             {host && (
-                                                <span className="ml-3 truncate rounded bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
+                                                <span className="ml-3 truncate rounded bg-muted px-2 py-0.5 font-mono text-[11px] text-foreground/70">
                                                     {host}
                                                 </span>
                                             )}

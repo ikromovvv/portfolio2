@@ -5,6 +5,34 @@
 interface VercelRequest {
     method?: string
     body: unknown
+    headers: Record<string, string | string[] | undefined>
+}
+
+// --- spam protection -------------------------------------------------------
+const MIN_FILL_MS = 3000            // people need a few seconds to fill the form
+const MAX_LINKS = 3
+const RATE_WINDOW_MS = 10 * 60_000  // per IP: at most RATE_MAX messages / 10 min
+const RATE_MAX = 3
+// Best effort: lives in the function instance's memory, so it resets on cold
+// starts and is per instance. Enough to stop one script hammering the form.
+const hits = new Map<string, number[]>()
+
+function clientIp(req: VercelRequest): string {
+    const fwd = req.headers["x-forwarded-for"]
+    const first = (Array.isArray(fwd) ? fwd[0] : fwd)?.split(",")[0]?.trim()
+    return first || String(req.headers["x-real-ip"] ?? "unknown")
+}
+
+function rateLimited(ip: string, now = Date.now()): boolean {
+    const recent = (hits.get(ip) ?? []).filter((t) => now - t < RATE_WINDOW_MS)
+    if (recent.length >= RATE_MAX) {
+        hits.set(ip, recent)
+        return true
+    }
+    recent.push(now)
+    hits.set(ip, recent)
+    if (hits.size > 5000) hits.clear() // never grow unbounded
+    return false
 }
 
 interface VercelResponse {
@@ -21,12 +49,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return
     }
 
-    const token = process.env.TELEGRAM_BOT_TOKEN || process.env.VITE_TELEGRAM_BOT_TOKEN
-    const chatId = process.env.TELEGRAM_CHAT_ID || process.env.VITE_TELEGRAM_CHAT_ID
-    if (!token || !chatId) {
-        res.status(500).json({ success: false, error: "Telegram is not configured" })
-        return
-    }
 
     let body: Record<string, unknown>
     try {
@@ -45,8 +67,29 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         res.status(200).json({ success: true })
         return
     }
+    // Submitted faster than a person could type: pretend success, send nothing.
+    const startedAt = Number(body?.startedAt) || 0
+    if (startedAt && Date.now() - startedAt < MIN_FILL_MS) {
+        res.status(200).json({ success: true })
+        return
+    }
     if (!data.name || !data.message) {
         res.status(400).json({ success: false, error: "Name and message are required" })
+        return
+    }
+    if ((data.message.match(/https?:\/\/|www\./gi) ?? []).length > MAX_LINKS) {
+        res.status(400).json({ success: false, error: "Too many links in the message" })
+        return
+    }
+    if (rateLimited(clientIp(req))) {
+        res.status(429).json({ success: false, error: "rate_limited" })
+        return
+    }
+
+    const token = process.env.TELEGRAM_BOT_TOKEN || process.env.VITE_TELEGRAM_BOT_TOKEN
+    const chatId = process.env.TELEGRAM_CHAT_ID || process.env.VITE_TELEGRAM_CHAT_ID
+    if (!token || !chatId) {
+        res.status(500).json({ success: false, error: "Telegram is not configured" })
         return
     }
 

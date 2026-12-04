@@ -7,6 +7,8 @@ export async function sendMessageToTelegram(formData: FormData) {
     phone: formData.get("phone"),
     username: formData.get("username"),
     message: formData.get("message"),
+    website: formData.get("website") ?? "",
+    startedAt: Number(formData.get("startedAt")) || 0,
   };
 
   try {

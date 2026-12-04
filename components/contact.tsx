@@ -42,6 +42,9 @@ export function Contact() {
     const [isLoading, setIsLoading] = useState(false)
     const [status, setStatus] = useState<{ type: "success" | "error"; message: string } | null>(null)
     const [usernameError, setUsernameError] = useState<string | null>(null)
+    // Spam signals sent with the form: a honeypot field and when the page was opened.
+    const honeypotRef = useRef<HTMLInputElement | null>(null)
+    const formStartedAt = useRef(Date.now())
 
     const containerRef = useRef(null)
 
@@ -163,6 +166,8 @@ export function Contact() {
         formDataObj.append("phone", formData.phone)
         formDataObj.append("username", formData.username)
         formDataObj.append("message", formData.message)
+        formDataObj.append("website", honeypotRef.current?.value ?? "")
+        formDataObj.append("startedAt", String(formStartedAt.current))
 
         const result = await sendMessageToTelegram(formDataObj)
 
@@ -172,7 +177,8 @@ export function Contact() {
             setStatus({ type: "success", message: t.contact.successMessage })
             setFormData({ name: "", email: "", phone: "", username: "", message: "" })
         } else {
-            setStatus({ type: "error", message: t.contact.errorMessage })
+            const message = result.error === "rate_limited" ? t.contact.rateLimitedMessage : t.contact.errorMessage
+            setStatus({ type: "error", message })
         }
     }
 
@@ -258,6 +264,11 @@ export function Contact() {
                         </CardHeader>
                         <CardContent>
                             <form onSubmit={handleSubmit} className="space-y-4">
+                                {/* Honeypot: hidden from people and screen readers, bots tend to fill it. */}
+                                <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                                    <label htmlFor="website">Website</label>
+                                    <input ref={honeypotRef} id="website" name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+                                </div>
                                 <div className="space-y-2">
                                     <label htmlFor="name" className="text-sm font-medium">
                                         {t.contact.nameLabel}

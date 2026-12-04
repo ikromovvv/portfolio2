@@ -57,8 +57,9 @@ export function Footer() {
                     >
                         {t.footer.credit}
                     </a>
-                    <p className="opacity-70">{t.footer.stack}</p>
-                    <p className="opacity-50 mt-1">© {new Date().getFullYear()} — {t.footer.rights}</p>
+                    {/* No opacity here: faded text failed WCAG AA contrast on the dark theme. */}
+                    <p className="text-muted-foreground">{t.footer.stack}</p>
+                    <p className="text-muted-foreground mt-1 text-[0.9em]">© {new Date().getFullYear()} — {t.footer.rights}</p>
                 </div>
             </div>
         </footer>
