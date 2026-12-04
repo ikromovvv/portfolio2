@@ -18,7 +18,9 @@ import {ProjectPage} from "@/components/project-page";
 import {matchProjectSlug, usePathname} from "@/lib/router";
 
 export default function App() {
-    const [loading, setLoading] = useState(true);
+    // "intro": only the loader; "reveal": site mounted under the lifting curtain; "ready": loader gone.
+    const [stage, setStage] = useState<"intro" | "reveal" | "ready">("intro");
+    const loading = stage === "intro";
     const {loading: projectsLoading} = useProjectsData();
     const {loading: skillsLoading} = useSkillsData();
     const {loading: jobsLoading} = useJobsData();
@@ -55,9 +57,14 @@ export default function App() {
             }}
         >
             <div>
-                {loading ? (
-                    <Loader isReady={!projectsLoading && !skillsLoading && !jobsLoading} onComplete={() => setLoading(false)}/>
-                ) : (
+                {stage !== "ready" && (
+                    <Loader
+                        isReady={!projectsLoading && !skillsLoading && !jobsLoading}
+                        onExitStart={() => setStage("reveal")}
+                        onComplete={() => setStage("ready")}
+                    />
+                )}
+                {!loading && (
                     <div className="min-h-screen flex flex-col">
                         <CursorGlow/>
                         <Navigation/>

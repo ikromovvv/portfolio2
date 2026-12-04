@@ -298,3 +298,51 @@
   color: #2563eb !important; /* bu yerda o‘zing xohlagan rangni yoz */
   font-size: 28px; /* o‘lchamini ham sozlashing mumkin */
 }
+
+/* ---------- Intro loader (components/ui/loader.tsx) ---------- */
+.intro-glow {
+  background: radial-gradient(ellipse 60% 50% at 50% 48%, color-mix(in oklab, var(--foreground) 3%, transparent), transparent 75%);
+  animation: intro-fade 0.9s ease-out both;
+}
+.dark .intro-glow {
+  background:
+    radial-gradient(ellipse 45% 40% at 50% 48%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 70%),
+    radial-gradient(ellipse 80% 70% at 50% 50%, color-mix(in oklab, var(--foreground) 5%, transparent), transparent 75%);
+}
+/* "SI" monogram drawn like a pen stroke. */
+.intro-mono { overflow: visible; filter: drop-shadow(0 0 18px color-mix(in oklab, var(--foreground) 12%, transparent)); }
+.dark .intro-mono { filter: drop-shadow(0 0 22px color-mix(in oklab, var(--primary) 35%, transparent)); }
+.intro-stroke {
+  stroke-dasharray: 1.1;
+  stroke-dashoffset: 1.1;
+  animation: intro-draw 0.65s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+.intro-stroke + .intro-stroke { animation-duration: 0.3s; }
+.intro-dot { opacity: 0; transform-box: fill-box; transform-origin: center; animation: intro-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 1.15s forwards; }
+.intro-type {
+  opacity: 0;
+  transform: translateY(0.5em);
+  animation: intro-type 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.intro-role { animation: intro-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 1.65s both; }
+.intro-track { animation: intro-fade 0.5s ease-out 1.2s both; }
+.intro-bar {
+  background: linear-gradient(90deg, color-mix(in oklab, var(--foreground) 40%, transparent), var(--foreground));
+  box-shadow: 0 0 10px color-mix(in oklab, var(--foreground) 45%, transparent);
+  border-radius: 999px;
+  transition: width 120ms linear;
+}
+.intro-zoom-out { animation: intro-zoom-out var(--intro-exit, 700ms) cubic-bezier(0.7, 0, 0.84, 0) forwards; }
+.intro-fade-out { animation: intro-fade-out var(--intro-exit, 700ms) ease-in forwards; }
+
+@keyframes intro-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes intro-draw { to { stroke-dashoffset: 0; } }
+@keyframes intro-pop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+@keyframes intro-type { to { opacity: 1; transform: none; } }
+@keyframes intro-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes intro-zoom-out { to { opacity: 0; transform: scale(1.12); filter: blur(8px); } }
+@keyframes intro-fade-out { 0%, 35% { opacity: 1; } 100% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-glow, .intro-stroke, .intro-dot, .intro-type, .intro-role, .intro-track { animation: none !important; opacity: 1; stroke-dashoffset: 0; transform: none; }
+}
