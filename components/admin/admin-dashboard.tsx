@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import { signOutAdmin } from "@/lib/projects-repo"
+import { signOutAdmin } from "@/lib/projects-admin"
+
 import { AdminProjectsPanel } from "@/components/admin/admin-projects-panel"
 import { AdminSkillsPanel } from "@/components/admin/admin-skills-panel"
 import { AdminJobsPanel } from "@/components/admin/admin-jobs-panel"

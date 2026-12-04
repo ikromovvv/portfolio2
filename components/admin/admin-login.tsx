@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { signInAdmin } from "@/lib/projects-repo"
+import { signInAdmin } from "@/lib/projects-admin"
 
 export function AdminLogin() {
     const [password, setPassword] = useState("")

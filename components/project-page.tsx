@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, ExternalLink, Github, Folder, Images, Maximize2 } from "lucide-react";
-import { Image } from "antd";
 import fallbackImg from "./img.webp";
 import { useLanguage } from "@/lib/i18n";
 import { useProjectsData } from "@/lib/projects-context";
 import { projectSlug, toProjectItem } from "@/lib/projects-repo";
 import { linkHandler } from "@/lib/router";
+
+const ImagePreview = lazy(() => import("@/components/image-preview"));
 
 function hostOf(url: string): string {
     try {
@@ -22,6 +23,8 @@ export function ProjectPage({ slug }: { slug: string }) {
     const { rows } = useProjectsData();
     const [active, setActive] = useState(0);
     const [previewOpen, setPreviewOpen] = useState(false);
+    // Mount (and download) the antd preview only after the first click.
+    const [previewRequested, setPreviewRequested] = useState(false);
 
     const index = rows.findIndex((row) => projectSlug(row) === slug || row.id === slug);
     const row = index >= 0 ? rows[index] : null;
@@ -132,7 +135,11 @@ export function ProjectPage({ slug }: { slug: string }) {
                     </div>
                     <button
                         type="button"
-                        onClick={() => setPreviewOpen(true)}
+                        onClick={() => {
+                            setPreviewRequested(true);
+                            setPreviewOpen(true);
+                        }}
+                        onMouseEnter={() => { void import("@/components/image-preview"); }}
                         className="group relative block w-full bg-muted/40"
                         aria-label={t.projects.galleryHeading}
                     >
@@ -170,17 +177,17 @@ export function ProjectPage({ slug }: { slug: string }) {
                     </div>
                 )}
 
-                <div style={{ display: "none" }}>
-                    <Image.PreviewGroup
-                        items={project.image}
-                        preview={{
-                            visible: previewOpen,
-                            current: active,
-                            onVisibleChange: (v) => setPreviewOpen(v),
-                            onChange: (c) => setActive(c),
-                        }}
-                    />
-                </div>
+                {previewRequested && (
+                    <Suspense fallback={null}>
+                        <ImagePreview
+                            images={project.image}
+                            open={previewOpen}
+                            current={active}
+                            onOpenChange={setPreviewOpen}
+                            onChange={setActive}
+                        />
+                    </Suspense>
+                )}
 
                 <div className="mt-14 grid gap-10 lg:grid-cols-[1fr_320px]">
                     <section>

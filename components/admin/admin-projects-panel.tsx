@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import Modal from "@/components/ui/modal"
 import { useProjectsData } from "@/lib/projects-context"
-import { deleteProject, type ProjectRow } from "@/lib/projects-repo"
+import { deleteProject } from "@/lib/projects-admin"
+import { type ProjectRow } from "@/lib/projects-repo"
 import { ProjectForm } from "@/components/admin/project-form"
 
 export function AdminProjectsPanel() {

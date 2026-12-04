@@ -5,7 +5,8 @@ import { LanguageProvider } from "@/lib/i18n"
 import { ProjectsProvider } from "@/lib/projects-context"
 import { SkillsProvider } from "@/lib/skills-context"
 import { JobsProvider } from "@/lib/jobs-context"
-import { AdminApp } from "@/components/admin/admin-app"
+// Admin is only for the site owner: load it as a separate chunk on /admin.
+const AdminApp = React.lazy(() => import("@/components/admin/admin-app").then((m) => ({ default: m.AdminApp })))
 import { Analytics } from "@vercel/analytics/react"
 import { trackVisit } from "@/lib/analytics"
 import App from './App.tsx'

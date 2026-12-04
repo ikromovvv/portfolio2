@@ -10,7 +10,6 @@ import {Footer} from "@/components/footer"
 
 import {Loader} from "@/components/ui/loader";
 import {CursorGlow} from "@/components/cursor-glow";
-import {ConfigProvider} from "antd";
 import {useProjectsData} from "@/lib/projects-context";
 import {useSkillsData} from "@/lib/skills-context";
 import {useJobsData} from "@/lib/jobs-context";
@@ -39,23 +38,6 @@ export default function App() {
     }, [loading, projectSlug]);
 
     return (
-        <ConfigProvider
-            theme={{
-                token: {colorPrimary: "#3f5b6b"},
-                components: {
-                    Button: {
-                        borderRadius: 8,
-                        primaryShadow: "0px 0px 0px 1px rgba(10, 13, 18, 0.18) inset",
-                        controlHeight: 36,
-                        colorPrimary: "#3f5b6b",
-                    },
-                    Input: {
-                        boxShadow: "0px 0px 0px 1px rgba(10, 13, 18, 0.18)",
-                        controlHeight: 44,
-                    },
-                },
-            }}
-        >
             <div>
                 {stage !== "ready" && (
                     <Loader
@@ -86,6 +68,5 @@ export default function App() {
                     </div>
                 )}
             </div>
-        </ConfigProvider>
     )
 }

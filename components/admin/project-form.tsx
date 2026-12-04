@@ -3,13 +3,8 @@ import { X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import {
-    createProject,
-    updateProject,
-    uploadProjectImage,
-    type ProjectInput,
-    type ProjectRow,
-} from "@/lib/projects-repo"
+import { createProject, updateProject, uploadProjectImage } from "@/lib/projects-admin"
+import { type ProjectInput, type ProjectRow } from "@/lib/projects-repo"
 
 interface ProjectFormProps {
     project?: ProjectRow

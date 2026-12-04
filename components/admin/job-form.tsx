@@ -2,7 +2,9 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { createJob, updateJob, type JobInput, type JobRow } from "@/lib/jobs-repo"
+import { createJob, updateJob } from "@/lib/jobs-admin"
+import { type JobInput, type JobRow } from "@/lib/jobs-repo"
+
 
 interface JobFormProps {
     job?: JobRow

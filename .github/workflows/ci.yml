@@ -1,0 +1,36 @@
+name: CI
+
+# Type-check and build on every push / PR, so a broken commit is caught here
+# instead of in a failed (or worse, broken-but-deployed) Vercel build.
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # `npm run build` = `tsc && vite build`: type errors fail the job.
+      # Placeholder Supabase values only let Vite inline something; nothing is fetched at build time.
+      - name: Type-check and build
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: ci-placeholder

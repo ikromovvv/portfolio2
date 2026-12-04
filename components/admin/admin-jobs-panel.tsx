@@ -4,7 +4,9 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import Modal from "@/components/ui/modal"
 import { useJobsData } from "@/lib/jobs-context"
-import { deleteJob, type JobRow } from "@/lib/jobs-repo"
+import { deleteJob } from "@/lib/jobs-admin"
+import { type JobRow } from "@/lib/jobs-repo"
+
 import { JobForm } from "@/components/admin/job-form"
 
 export function AdminJobsPanel() {

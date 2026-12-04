@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { getAdminSession, onAdminAuthChange } from "@/lib/projects-repo"
+import { getAdminSession, onAdminAuthChange } from "@/lib/projects-admin"
 import { AdminLogin } from "@/components/admin/admin-login"
 import { AdminDashboard } from "@/components/admin/admin-dashboard"
 

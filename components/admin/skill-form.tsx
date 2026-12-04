@@ -1,13 +1,8 @@
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import {
-    createSkill,
-    updateSkill,
-    uploadSkillIcon,
-    type SkillInput,
-    type SkillRow,
-} from "@/lib/skills-repo"
+import { createSkill, updateSkill, uploadSkillIcon } from "@/lib/skills-admin"
+import { type SkillInput, type SkillRow } from "@/lib/skills-repo"
 
 interface SkillFormProps {
     skill?: SkillRow

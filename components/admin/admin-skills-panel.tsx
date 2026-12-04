@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import Modal from "@/components/ui/modal"
 import { useSkillsData } from "@/lib/skills-context"
-import { deleteSkill, type SkillRow } from "@/lib/skills-repo"
+import { deleteSkill } from "@/lib/skills-admin"
+import { type SkillRow } from "@/lib/skills-repo"
 import { SkillForm } from "@/components/admin/skill-form"
 
 const CATEGORY_LABELS: Record<SkillRow["category"], string> = {

@@ -1,4 +1,6 @@
-import { supabase } from "@/lib/supabase"
+// Public, read-only side of the jobs table (lightweight REST).
+// Writes live in lib/jobs-admin.ts.
+import { restSelect } from "@/lib/rest"
 import type { Job, Lang } from "@/lib/i18n"
 
 const TABLE = "jobs"
@@ -32,29 +34,6 @@ export function toJob(row: JobRow, lang: Lang): Job {
     }
 }
 
-export async function fetchJobs(): Promise<JobRow[]> {
-    const { data, error } = await supabase
-        .from(TABLE)
-        .select("*")
-        .order("sort_order", { ascending: true })
-
-    if (error) throw error
-    return data ?? []
-}
-
-export async function createJob(input: JobInput): Promise<JobRow> {
-    const { data, error } = await supabase.from(TABLE).insert(input).select().single()
-    if (error) throw error
-    return data
-}
-
-export async function updateJob(id: string, input: JobInput): Promise<JobRow> {
-    const { data, error } = await supabase.from(TABLE).update(input).eq("id", id).select().single()
-    if (error) throw error
-    return data
-}
-
-export async function deleteJob(id: string): Promise<void> {
-    const { error } = await supabase.from(TABLE).delete().eq("id", id)
-    if (error) throw error
+export function fetchJobs(): Promise<JobRow[]> {
+    return restSelect<JobRow>(TABLE, "select=*&order=sort_order.asc")
 }
