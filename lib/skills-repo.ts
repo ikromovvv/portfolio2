@@ -45,5 +45,6 @@ export async function deleteSkill(id: string): Promise<void> {
 }
 
 export async function uploadSkillIcon(file: File): Promise<string> {
-    return uploadFile(BUCKET, file)
+    // Icons render at ~20px; 256px is plenty even for high-DPI screens.
+    return uploadFile(BUCKET, file, { maxSize: 256, quality: 0.9 })
 }
